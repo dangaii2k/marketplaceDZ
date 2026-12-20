@@ -1,0 +1,19 @@
+name: Marketplace tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python setup_env.py
+      - run: docker compose up --build -d --wait --wait-timeout 150
+      - run: curl --fail http://localhost:8000/docs
+      - run: pip install -r requirements.txt
+      - run: python -m unittest -v
+      - if: always()
+        run: docker compose down -v
